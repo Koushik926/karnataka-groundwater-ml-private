@@ -1,0 +1,12 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#075e59"><title>Karnataka Groundwater Atlas · REVA University</title><style>/*CSS*/</style></head>
+<body>
+<header><div class="wrap row">
+<button class="brand" onclick="go(0)" aria-label="Groundwater Atlas home"><svg width="38" height="41" viewBox="0 0 40 44" fill="none" aria-hidden="true"><path d="M20 1C17 6 3 19 3 26a17 17 0 0 0 34 0C37 18 23 5 20 1" fill="#058780"/><path d="M3 27Q13 21 21 27T37 26Q34 42 20 42T3 27" fill="#06575c"/><path d="M3 23Q11 17 20 23T37 22M3 30Q11 24 20 30T37 29" stroke="white" stroke-width="2.2"/></svg>Groundwater Atlas</button>
+<nav id="nav"></nav><button class="primary" id="present" onclick="chooseDemo()"></button></div></header>
+<div id="tour" hidden></div>
+<main id="main"></main>
+<footer><div class="wrap row"><span>REVA University &nbsp;·&nbsp; School of Computer Science and Engineering</span><button onclick="about()">Data sources &amp; methods</button></div></footer>
+<dialog id="modal"></dialog><div id="tip" hidden></div><img id="terrain" src="@@relief.webp@@" hidden alt=""><a id="paper" href="@@paper.pdf@@" download="Groundwater_Karnataka.pdf" hidden></a>
+<script type="application/json" id="db">@@DATA@@</script><script>/*JS*/</script>
+<!-- @@LICENSE@@ -->
+</body></html>

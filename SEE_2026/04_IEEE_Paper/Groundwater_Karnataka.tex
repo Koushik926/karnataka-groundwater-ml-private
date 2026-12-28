@@ -1,0 +1,153 @@
+\documentclass[conference]{IEEEtran}
+\usepackage{graphicx,amsmath,url}
+\ifdefined\XeTeXversion
+\usepackage{fontspec}
+\IfFontExistsTF{Times New Roman}{\setmainfont{Times New Roman}}{\setmainfont{TeX Gyre Termes}}
+% Use the Times-compatible small capitals supplied with TeX.
+\IfFontExistsTF{texgyretermes-regular.otf}{
+  \newfontfamily\SectionCaps{texgyretermes-regular.otf}[Letters=SmallCaps]
+  \AtBeginDocument{\renewcommand{\scshape}{\SectionCaps}}
+}{}
+\fi
+\usepackage[hidelinks,bookmarks=false]{hyperref}
+\hypersetup{pdftitle={How Much Does Rainfall Improve Short-Term Groundwater Depth Prediction in Karnataka?},
+pdfauthor={R Koushik, Nitin G A, S Varshith Sai, Bhimisetty Karthik, and G M Chandrashekar}}
+\begin{document}
+\title{How Much Does Rainfall Improve Short-Term Groundwater Depth Prediction in Karnataka?}
+\author{\IEEEauthorblockN{R Koushik\textsuperscript{1}, Nitin G A\textsuperscript{2}, S Varshith Sai\textsuperscript{3}, Bhimisetty Karthik\textsuperscript{4}, and G M Chandrashekar\textsuperscript{5}}
+\IEEEauthorblockA{\textit{School of Computer Science and Engineering, REVA University}, Bengaluru, Karnataka, India\\
+\textsuperscript{1}\enspace\href{mailto:23010100547@reva.edu.in}{23010100547@reva.edu.in}\quad \textsuperscript{2}\enspace\href{mailto:23010100262@reva.edu.in}{23010100262@reva.edu.in}\quad \textsuperscript{3}\enspace\href{mailto:23010500044@reva.edu.in}{23010500044@reva.edu.in}\\
+\textsuperscript{4}\enspace\href{mailto:23020302061@reva.edu.in}{23020302061@reva.edu.in}\quad \textsuperscript{5}\enspace\href{mailto:23010100263@reva.edu.in}{23010100263@reva.edu.in}}}
+\maketitle
+\begin{abstract}
+How much does rainfall improve a forecast when the most recent water level is already known? We compared three methods for predicting the depth to groundwater at the next monitoring visit in Karnataka, India. We used visits 60--120 days apart and rainfall totals from completed calendar months. On 11,567 test pairs from 1,678 sites, carrying the latest depth forward gave a root mean squared error of 3.052 m. Gradient-boosted trees using four depth readings, seasonal timing, and coordinates reduced the error to 2.569 m. Adding rainfall reduced it to 2.526 m. The incremental gain was 0.043 m, with a 95\% paired site-bootstrap interval of 0.010--0.084 m. Rainfall improved predictions at 54.6\% of sites but increased error in 2021. A separate depth-based screen identified 23 of 51 matched administrative units classified as critical or over-exploited in the 2020 assessment. These results support short-term forecasts at monitored sites. They also show why screening for extraction stress requires evidence beyond water levels.
+\end{abstract}
+\begin{IEEEkeywords}
+Gradient boosting, groundwater depth, groundwater stress, Karnataka, rainfall, temporal evaluation.
+\end{IEEEkeywords}
+\section{Introduction}
+When a village must replace a failed well, the cost extends beyond drilling to pumping and maintaining a deeper supply. Fieldwork in peninsular India documents this burden on rural drinking-water systems \cite{village}. Two questions matter to a monitoring team. What depth should it expect at the next visit? Which localities warrant an investigation of withdrawals? A depth forecast addresses the first question. Answering the second requires evidence about extraction and the resource available to support it.
+
+Indian groundwater storage responds to both monsoon precipitation and pumping, with important regional differences \cite{asoka}. Rainfall is therefore a plausible input to a depth model. Its additional predictive value is less obvious. A recent reading already reflects part of the rainfall history, and the month of observation provides a strong seasonal cue. Comparing a complex rainfall model only with persistence risks attributing the combined value of all its inputs and nonlinear structure to rain.
+
+We separate those contributions in a retrospective evaluation using Karnataka well observations. First, we compare current-depth persistence with two identically configured tree ensembles. Second, we quantify how often the added rainfall variables help individual monitoring sites and how the result changes across years and random seeds. Third, we compare a separate taluk-level screening index with official categories and examine where it misses stressed units. A taluk is an administrative subdivision of a district.
+
+\section{Related Work}
+Alkon \textit{et al.} examined seasonal groundwater depletion across India using interpretable models and variables describing irrigation and climate \cite{alkon}. Their district-scale target differs from prediction of a water depth in meters at an individual monitoring site. A review by Tao \textit{et al.} catalogues machine-learning approaches used for groundwater prediction \cite{tao}. The variety of input sets and observation frequencies makes a comparison on identical observation pairs particularly useful.
+
+Wunsch \textit{et al.} compared recurrent, convolutional and autoregressive neural architectures for groundwater forecasting \cite{wunsch}. By holding the tree configuration and evaluation pairs fixed, we measure the incremental value of rainfall for this particular model.
+
+\section{Data and Forecast Protocol}
+\subsection{Observation and site definitions}
+The project archive contains Central Ground Water Board (CGWB) manual groundwater observations obtained through India-WRIS \cite{wris}. Of 123,632 source rows, the project retained 123,391 with usable dates, districts and depths in the range 0--100 m. Dates span January 1996 through August 2024. Increasing depth below ground indicates a falling water table. A station name alone can correspond to multiple coordinate pairs. We grouped by station name, latitude and longitude, taking the median depth per day. This produced 2,829 site keys from 2,769 station names. A coordinate correction can split one physical well across keys, so these counts describe data identifiers.
+
+At site $s$, let $d_{s,t}$ be observed depth at the $t$th visit and $T_{s,t}$ its date. Each example has target $d_{s,t+1}$. We require three prior readings in addition to the current one and retain pairs satisfying
+\begin{equation}
+60\leq (T_{s,t+1}-T_{s,t})/\mathrm{day}\leq 120.
+\end{equation}
+The filter selects follow-ups near a quarterly interval. Prior readings can be irregularly spaced. The realized follow-up gap is used for inclusion only and never enters the predictor. The task is conditional on a return visit in this window.
+
+\subsection{Forecast origin and rainfall}
+The base model uses the current depth, three preceding depths, latitude, longitude, and the sine and cosine of $2\pi m/12$, where $m$ is the calendar month at the forecast origin. The rainfall model adds three sums of NASA POWER corrected precipitation (\texttt{PRECTOTCORR}) \cite{power}. For each taluk, the project selects the grid cell nearest the mean coordinates of its observations and sums daily rainfall by month. We join on normalized taluk name and the last completed month before each visit.
+
+Let $k$ index consecutive calendar months across years and let $p_k$ denote monthly rainfall in millimeters. For a visit in month $k$, the inputs are
+\begin{equation}
+\sum_{j=1}^{3}p_{k-j},\quad
+\sum_{j=4}^{6}p_{k-j},\quad
+\sum_{j=1}^{12}p_{k-j}.
+\end{equation}
+At the start of the archive, the three-month sums require at least one month and the annual sum requires six. All training pairs had rainfall data. For 17 test pairs with missing rainfall, we used the model’s native handling of missing inputs. The protocol excludes full origin-month totals, which could contain rain after a visit, and anomalies relative to a full-record mean. Retrospective estimates can still differ from values available operationally because of release delays or data revisions.
+
+\subsection{Temporal evaluation}
+Of 113,058 pairs with sufficient history, 74,610 met the interval criterion. Training required a target before January 1, 2021. Testing required an origin on or after that date. These conditions assigned 63,043 pairs to training and 11,567 to testing. No eligible pair straddled the cutoff. Test forecasts began between August 25, 2021, and May 5, 2024. The last follow-up was on August 25, 2024. The median interval was 72 days. We held the fitted models fixed and supplied observed histories as they accumulated. This is a sequence of one-step predictions.
+
+\subsection{Models and uncertainty}
+Persistence predicts $\hat d_{s,t+1}=d_{s,t}$. Both models use XGBoost 3.4.1 \cite{xgb} with squared-error loss, 300 rounds, maximum depth six, learning rate 0.05 and row and column sampling fractions of 0.8. We reused the project's settings. The main fit uses seed zero. Five further seeds assess sensitivity to subsampling. Because earlier project development involved overlapping years, this is a retrospective reanalysis and requires prospective replication.
+
+We report root mean squared error (RMSE), mean absolute error (MAE) and the coefficient of determination ($R^2$), pooling eligible visits. The rainfall gain is
+\begin{equation}
+\Delta=\mathrm{RMSE}_{\mathrm{base}}-\mathrm{RMSE}_{\mathrm{rain}}.
+\end{equation}
+We resampled the 1,678 test site keys with replacement 2,000 times using seed 160. Each draw retains every visit for a sampled key and uses identical draws for both models. The 2.5th and 97.5th percentiles describe uncertainty across sites conditional on the fitted models. Spatially shared rainfall and regional shocks can induce dependence between sites that this procedure misses.
+
+\section{Forecast Results}
+\begin{table}[t]
+\centering\caption{Performance on identical test pairs}\label{perf}
+\footnotesize\begin{tabular}{lrrr}\hline
+Predictor & RMSE (m) & MAE (m) & $R^2$\\\hline
+Current-depth persistence & 3.052 & 1.882 & 0.605\\
+Trees without rainfall & 2.569 & 1.558 & 0.720\\
+Trees with rainfall & \textbf{2.526} & \textbf{1.534} & \textbf{0.729}\\\hline
+\end{tabular}
+\end{table}
+Table~\ref{perf} shows that the rainfall model reduced RMSE by 0.526 m (17.2\%) relative to persistence. The site-bootstrap interval for this difference was 0.404--0.657 m. The base model already accounted for 0.483 m of the reduction. Adding rainfall reduced RMSE by another 0.043 m (1.7\% relative to the base model) and MAE by 0.024 m. The paired interval for $\Delta$ was 0.010--0.084 m. A small reduction in pooled error should be weighed against maintaining the data feed.
+
+\begin{figure}[t]
+\centering\includegraphics[width=.97\columnwidth]{performance.pdf}
+\caption{Pooled errors and incremental rainfall gain by origin year. Positive values in the lower panel favor rainfall. The single 2024 origin contributes only to the pooled comparison.}
+\label{gains}
+\end{figure}
+
+\subsection{Variation across sites and years}
+The rainfall model beat persistence on mean squared error at 1,171 of 1,678 sites (69.8\%). It reduced mean squared error relative to the base model at 917 sites (54.6\%). Thus a positive aggregate gain coexists with a substantial set of locations for which the simpler model performed as well or better.
+
+Fig.~\ref{gains} separates results by year of origin. Rainfall increased RMSE by 0.021 m on 2,503 pairs in 2021. It reduced error by 0.070 m on 5,272 pairs in 2022 and 0.048 m on 3,791 pairs in 2023. The years have different seasonal coverage. Only one 2024 origin met the observation and follow-up requirements. This imbalance precludes a conclusion about trends in annual skill. Across seeds one through five, the additional gain ranged from 0.005 to 0.056 m. Its direction was stable in these runs, but its size depended on the fitted trees.
+
+\subsection{Scope of generalization}
+Of the test pairs, 11,488 (99.3\%) came from sites represented in training. Only 79 pairs came from the 45 sites absent from training. Geographic coordinates may allow trees to learn site-specific behavior, so the pooled estimate primarily measures later visits at monitored locations. Holding out entire catchments and rainfall cells would test spatial transfer. The follow-up filter also removes 38,448 otherwise eligible pairs. Long gaps may disproportionately affect difficult-to-monitor sites.
+
+\section{Taluk Screening as a Separate Task}
+\subsection{Index construction}
+The screen required two or more station names per taluk and complete depth indicators. This analysis used observations directly, independently of the forecasts. The first indicator was the mean of station-level Sen slopes \cite{sen}. The project estimated slopes for station and district pairs with at least 20 records, then assigned each station name to its first recorded taluk. Repeated names can therefore introduce location errors. The second and third indicators were mean depth from 2022 through August 2024 and the coefficient of variation over the full record.
+
+The fourth indicator was the correlation between June--September rainfall and annual recovery, defined as mean April--June depth minus mean October--December depth. The calculation required at least five years with paired data and nonzero variation in both series. One taluk lacked a usable correlation and received the median value. The fifth indicator was the difference between the two seasonal means over the full record. The screen treats larger seasonal swings as a sign of greater dependence on recharge.
+
+The analytic hierarchy process \cite{saaty} supplied the weights. Its reciprocal comparison matrix has first row $(1,3,5,7,9)$ and constant upper diagonals. We divided each column by its sum and averaged each row. In the order above, the weights were 0.5028, 0.2602, 0.1344, 0.0678, and 0.0348. The consistency ratio was 0.0542. We reproduced all 177 archived scores by weighting the min--max scaled indicators. Jenks natural breaks classified 47 taluks as low, 95 as moderate, 32 as high, and three as very high.
+
+\begin{figure}[t]
+\centering\includegraphics[width=.95\columnwidth]{screen.pdf}
+\caption{Taluk screening classes at mean observation coordinates. Points represent monitored areas. The gaps between them carry no interpolated risk estimate.}
+\label{map}
+\end{figure}
+Fig.~\ref{map} plots the scored units at mean observation coordinates. Gudibanda (0.627), Malur (0.596), and Srinivaspur (0.499) ranked highest. Scores express relative risk within the sample, without a probabilistic interpretation. A change in the mix of monitored taluks can change the scaling and the breaks even when a particular taluk's observations stay fixed.
+
+\subsection{Agreement with the 2020 assessment}
+The 2020 Karnataka assessment \cite{cgwb} covers 227 taluks, including 62 classified as critical or over-exploited. Normalized names linked 176 of our 177 scored taluks to the assessment. All metrics below use these matches. High and very high constitute a screen-positive result. Critical and over-exploited constitute a reference-positive result. Extraction was excluded from the five inputs, but the project compared normalization alternatives against these categories. This comparison is descriptive and cannot establish independent out-of-sample performance.
+
+\begin{table}[t]
+\centering\caption{Matched taluks by screen and reference category}\label{cross}
+\footnotesize\begin{tabular}{lrrr}\hline
+Screen & Positive & Negative & Total\\\hline
+High or very high &23&12&35\\
+Low or moderate &28&113&141\\\hline
+Total &51&125&176\\\hline
+\end{tabular}
+\end{table}
+Table~\ref{cross} gives 77.3\% binary agreement, compared with 71.0\% from assigning every unit to the negative class. Precision was 65.7\%, recall 45.1\%, and specificity 90.4\%. Exact four-category agreement was 42/176 (23.9\%). Relative depth classes and extraction categories measure different properties. The screen missed all nine matched critical units and 19 of 42 over-exploited units. Recall excludes the 11 stressed taluks without matches.
+
+Among stressed taluks, mean recent depth was 11.69 m for those flagged and 5.25 m for those missed. Depth contributes to the score, so this difference alone cannot establish a physical cause. The index includes observations through 2024, four years beyond the assessment. Further analysis requires aligned dates, verified boundaries, and withdrawal data by aquifer.
+
+\section{Discussion and Conclusion}
+Of the 0.526 m reduction in RMSE relative to persistence, the eight base features accounted for 0.483 m. Rainfall contributed the remaining 0.043 m, with gains concentrated in 2022 and 2023. Only 79 test pairs came from previously unseen sites, so performance at new wells remains uncertain. Monitoring teams can weigh the 4.3 cm reduction in pooled RMSE against the cost of maintaining a rainfall feed. A useful deployment test would log predictions from both models before each field visit, retain the actual rainfall publication date and compare errors across complete monsoon cycles. This would also reveal how often the precipitation feed is missing when a forecast is requested.
+
+The taluk comparison shows the cost of missed cases. Using only high-scoring taluks to assign field inspections would have excluded 28 of the 51 reference-positive units. A review list should retain officially stressed units even where the screen is low. Depth forecasts can guide expectations at a well, while extraction assessments should remain visible as a separate source of evidence.
+
+\section*{Acknowledgment}
+The authors thank Ms. Indhuja Balakrishnan of REVA University for guiding this project.
+
+\IEEEtriggeratref{2}
+\begin{thebibliography}{11}
+\raggedright
+\bibitem{village} V. Srinivasan, N. R. Lakshmikantha, G. Manjunatha, and G. N. Shinde, “Chasing the water table: The impact of groundwater depletion on rural drinking water supply in peninsular India,” \textit{PLOS Water}, vol. 4, no. 4, Apr. 2025, Art. no. e0000138, doi: \href{https://doi.org/10.1371/journal.pwat.0000138}{10.1371/journal.pwat.0000138}.
+\bibitem{asoka} A. Asoka, T. Gleeson, Y. Wada, and V. Mishra, “Relative contribution of monsoon precipitation and pumping to changes in groundwater storage in India,” \textit{Nature Geosci.}, vol. 10, no. 2, pp. 109--117, Feb. 2017, doi: \href{https://doi.org/10.1038/ngeo2869}{10.1038/ngeo2869}.
+\bibitem{alkon} M. Alkon \textit{et al.}, “High resolution prediction and explanation of groundwater depletion across India,” \textit{Environ. Res. Lett.}, vol. 19, no. 4, Apr. 2024, Art. no. 044072, doi: \href{https://doi.org/10.1088/1748-9326/ad34e5}{10.1088/1748-9326/ad34e5}.
+\bibitem{tao} H. Tao \textit{et al.}, “Groundwater level prediction using machine learning models: A comprehensive review,” \textit{Neurocomputing}, vol. 489, pp. 271--308, Jun. 2022, doi: \href{https://doi.org/10.1016/j.neucom.2022.03.014}{10.1016/j.neucom.2022.03.014}.
+\bibitem{wunsch} A. Wunsch, T. Liesch, and S. Broda, “Groundwater level forecasting with artificial neural networks: A comparison of long short-term memory (LSTM), convolutional neural networks (CNNs), and non-linear autoregressive networks with exogenous input (NARX),” \textit{Hydrol. Earth Syst. Sci.}, vol. 25, no. 3, pp. 1671--1687, Apr. 2021, doi: \href{https://doi.org/10.5194/hess-25-1671-2021}{10.5194/hess-25-1671-2021}.
+\bibitem{wris} Central Ground Water Board, “Ground water level monitoring,” India-WRIS, manual observations for Karnataka, 1996--2024. Accessed: Dec. 26, 2026. [Online]. Available: \url{https://cgwb.gov.in/en/ground-water-level-monitoring}
+\bibitem{power} NASA Langley Research Center, “POWER meteorological data sources,” corrected precipitation, 1996--2024. Accessed: Dec. 26, 2026. [Online]. Available: \href{https://power.larc.nasa.gov/docs/methodology/data/sources_meteorology/}{https://power.larc.nasa.gov/docs/\linebreak methodology/data/sources\_meteorology/}
+\bibitem{xgb} T. Chen and C. Guestrin, “XGBoost: A scalable tree boosting system,” in \textit{Proc. 22nd ACM SIGKDD Int. Conf. Knowl. Discovery Data Mining}, San Francisco, CA, USA, 2016, pp. 785--794, doi: \href{https://doi.org/10.1145/2939672.2939785}{10.1145/2939672.2939785}.
+\bibitem{sen} P. K. Sen, “Estimates of the regression coefficient based on Kendall's tau,” \textit{J. Amer. Stat. Assoc.}, vol. 63, no. 324, pp. 1379--1389, Dec. 1968, doi: \href{https://doi.org/10.1080/01621459.1968.10480934}{10.1080/01621459.1968.10480934}.
+\bibitem{saaty} T. L. Saaty, “A scaling method for priorities in hierarchical structures,” \textit{J. Math. Psychol.}, vol. 15, no. 3, pp. 234--281, Jun. 1977, doi: \href{https://doi.org/10.1016/0022-2496(77)90033-5}{10.1016/0022-2496(77)90033-5}.
+\bibitem{cgwb} Central Ground Water Board and Groundwater Directorate, Government of Karnataka, \textit{Dynamic Groundwater Resources of Karnataka, March 2020}. Bengaluru, India, Table 8 and Annexures I--V. Accessed: Dec. 26, 2026. [Online]. Available: \url{https://cgwb.gov.in/sites/default/files/MainLinks/Karnataka_State_Report_Resource_2020.pdf}
+\end{thebibliography}
+\end{document}

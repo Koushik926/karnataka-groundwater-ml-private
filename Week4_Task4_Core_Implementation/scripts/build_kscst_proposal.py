@@ -96,18 +96,6 @@ def main():
     for s in doc.sections:
         s.top_margin = s.bottom_margin = Cm(2.0); s.left_margin = s.right_margin = Cm(2.0)
 
-    # ---- working note (delete before converting to PDF)
-    p = doc.add_paragraph()
-    r = p.add_run(
-        "WORKING COPY — DELETE THIS BOX BEFORE CONVERTING TO PDF.\n"
-        "Fields in red are [TO FILL]: personal details, SPP coordinator, and payment "
-        "information are not filled in here. KSCST permits a maximum of four students "
-        "per team and this team has five, so the student table has four slots for the "
-        "guide to allocate. Item 11 of the KSCST instructions requires all instructional "
-        "notes to be removed before submission.")
-    r.bold = True; r.font.size = Pt(10); r.font.color.rgb = RGBColor(0xC0, 0x00, 0x00)
-    doc.add_page_break()
-
     centred(doc, "KARNATAKA STATE COUNCIL FOR SCIENCE AND TECHNOLOGY", 13, True)
     centred(doc, "50th SERIES OF STUDENT PROJECT PROGRAMME 2026–2027", 12, True)
     centred(doc, "PROJECT PROPOSAL", 12, True)
@@ -125,54 +113,44 @@ def main():
                       "KARNATAKA; AQUIFER MANAGEMENT; DECISION SUPPORT")
 
     doc.add_heading("3. Broad Theme", 2)
-    kv(doc, [("Theme No.", "2"),
-             ("Theme Name", "WATER RESOURCES, ENVIRONMENT AND CLIMATE RESILIENCE"),
-             ("Sub-theme / Focus Area",
+    kv(doc, [("1. Theme No.", "2"),
+             ("2. Theme Name", "WATER RESOURCES, ENVIRONMENT AND CLIMATE RESILIENCE"),
+             ("3. Sub-theme / Focus Area",
               "GROUNDWATER ASSESSMENT, RECHARGE AND AQUIFER MANAGEMENT")])
 
     doc.add_heading("4. Institution Details", 2)
-    kv(doc, [("Name of Institution", "REVA UNIVERSITY"),
-             ("Course Name", "B.E. — BACHELOR OF ENGINEERING"),
-             ("Department Name",
-              "SCHOOL OF COMPUTER SCIENCE AND ENGINEERING (CENTER FOR AI & ML)"),
-             ("Affiliated University", "REVA UNIVERSITY (STATE PRIVATE UNIVERSITY)"),
-             ("District of Your Institution", "BENGALURU URBAN"),
-             ("Complete Postal Address", "REVA UNIVERSITY, RUKMINI KNOWLEDGE PARK, "
-              "KATTIGENAHALLI, YELAHANKA, BENGALURU – 560064, KARNATAKA")])
+    kv(doc, [("1. Name of Institution", "REVA UNIVERSITY"),
+             ("2. Course Name", "B.TECH. (B.E.) IN COMPUTER SCIENCE AND ENGINEERING"),
+             ("3. Department Name",
+              "COMPUTER SCIENCE AND ENGINEERING (CSE), SCHOOL OF COMPUTER SCIENCE AND ENGINEERING"),
+             ("4. Affiliated University", "NOT APPLICABLE: REVA UNIVERSITY IS A STATE PRIVATE UNIVERSITY (KARNATAKA ACT 80 OF 2012)"),
+             ("5. District of Your Institution", "BENGALURU URBAN"),
+             ("6. Complete Postal Address of the Institution with Pin code", "REVA UNIVERSITY, RUKMINI KNOWLEDGE PARK, "
+              "KATTIGENAHALLI, YELAHANKA, BENGALURU – 560 064, KARNATAKA")])
 
     doc.add_heading("5. Project Guide Details", 2)
-    kv(doc, [("Project Guide Name", "MS. INDHUJA BALAKRISHNAN"),
-             ("Designation", TODO),
-             ("Department", "SCHOOL OF COMPUTER SCIENCE AND ENGINEERING"),
-             ("Email id", TODO), ("Mobile Number", TODO)])
-    doc.add_paragraph("Project Co-Guide (if applicable):")
-    kv(doc, [("Co-Guide Name", "DR. M. SHOBHA RANI (CENTER LEAD, CAIML)"),
-             ("Designation", TODO), ("Department", "CENTER FOR AI & ML"),
-             ("Email id", TODO), ("Mobile Number", TODO)])
+    kv(doc, [("1. Project Guide Name", "PROF. INDHUJA BALAKRISHNAN"),
+             ("2. Project Guide Designation", "ASSISTANT PROFESSOR"),
+             ("3. Project Guide Department", "COMPUTER SCIENCE AND ENGINEERING (CSE), SCHOOL OF COMPUTER SCIENCE AND ENGINEERING"),
+             ("4. Project Guide Email id", "indhuja.balakrishnan@reva.edu.in"),
+             ("5. Project Guide Mobile Number", "9535007183")])
+    doc.add_paragraph("Project Co-Guide: Not applicable.")
 
     doc.add_heading("6. Student Team Details", 2)
-    p = doc.add_paragraph()
-    r = p.add_run("KSCST permits a maximum of four students per team. This project team "
-                  "has five members, so the guide must decide the final composition "
-                  "before submission. Team members, as recorded by the department:")
-    r.bold = True; r.font.size = Pt(10); r.font.color.rgb = RGBColor(0xC0, 0x00, 0x00)
-    table(doc, ["Sl.", "Name of the Student", "USN / Reg. No.", "Degree, Branch, Sem",
-                "Category", "Mobile", "Email"],
-          [["1", "NITIN G A", "R23EJ088", "B.E., CSE, VII", TODO, TODO, TODO],
-           ["2", "R KOUSHIK", "R23EJ096", "B.E., CSE, VII", TODO, TODO, TODO],
-           ["3", "S VARSHITH SAI", "R23EJ100", "B.E., CSE, VII", TODO, TODO, TODO],
-           ["4", "BHIMISETTY KARTHIK", "R23EJ168", "B.E., CSE, VII", TODO, TODO, TODO],
-           ["5", "G M CHANDRASHEKAR", "R23EQ029", "B.E., CSE, VII", TODO, TODO, TODO]],
-          fs=8.5)
-    doc.add_paragraph(
-        "Mark the Team Leader by adding “(TEAM LEADER)” against that name. "
-        "Paste a recent passport-size photograph for each student. Reduce this table to "
-        "four rows before submission.")
+    degree_info = "Degree: B.TECH. (B.E.)\nBranch: COMPUTER SCIENCE AND ENGINEERING\nSemester: 7TH"
+    table(doc, ["Sl.\nNo.", "Insert\nPassport-size\nPhotograph", "Name of the\nStudent\n(BLOCK LETTERS)", "USN /\nRegistration\nNo.", "Degree &\nBranch &\nSemester",
+                "Category\n(SC/ST/\nOBC/\nGeneral)", "Mobile\nNo.", "Email Id"],
+          [["1", "", "Mr. NITIN G A\n(TEAM LEADER)", "R23EJ088", degree_info, "OBC", "7975037496", "nitinga2005@gmail.com"],
+           ["2", "", "Mr. S VARSHITH SAI", "R23EJ100", degree_info, "GENERAL", "9113555745", "varshith123a@gmail.com"],
+           ["3", "", "Mr. BHIMISETTY KARTHIK", "R23EJ168", degree_info, "OBC", "6300431357", "bhimisettykarthik357@gmail.com"],
+           ["4", "", "Mr. G M CHANDRASHEKAR", "R23EQ029", degree_info, "OBC", "9380717467", "gmchandru50@gmail.com"]],
+          fs=8)
 
     doc.add_heading("7. SPP Coordinator Details", 2)
-    kv(doc, [("SPP Coordinator Name", TODO + " (Dr. Praveen Math held this role in the "
-                                             "49th series — confirm for the 50th)"),
-             ("Designation", TODO), ("Email", TODO), ("Mobile Number", TODO)])
+    kv(doc, [("1. SPP Coordinator Name", "PROF. PRAVEEN MATH"),
+             ("2. SPP Coordinator Designation", "ASSISTANT PROFESSOR, SCHOOL OF COMPUTER SCIENCE AND ENGINEERING"),
+             ("3. SPP Coordinator Email", "praveenmath@reva.edu.in"),
+             ("4. SPP Coordinator Mobile Number", "9632408454")])
 
     # ================= PART B =================
     doc.add_page_break()
@@ -402,53 +380,151 @@ def main():
 
     doc.add_heading("21. References (IEEE)", 2)
     for i, ref in enumerate([
-        "S. Alkon et al., “High resolution prediction and explanation of groundwater "
-        "depletion across India,” Environmental Research Letters, vol. 19, no. 5, 2024.",
-        "T. R. Supreetha, N. S. Shenoy and P. Nayak, “Lion Algorithm-Optimized "
-        "Long Short-Term Memory Network for Groundwater Level Forecasting in Udupi "
-        "District, India,” Applied Computational Intelligence and Soft Computing, 2020.",
-        "A. Asoka, T. Gleeson, Y. Wada and V. Mishra, “Relative contribution of "
-        "monsoon precipitation and pumping to changes in groundwater storage in India,” "
-        "Nature Geoscience, vol. 10, pp. 109–117, 2017.",
-        "H. Tao et al., “Groundwater level prediction using machine learning models: "
-        "A comprehensive review,” Neurocomputing, vol. 489, pp. 271–308, 2022.",
-        "S. Mohanavelu et al., “Trends and Non-Stationarity in Groundwater Level "
-        "Changes in Rapidly Developing Indian Cities,” Water, vol. 12, no. 11, 2020.",
-        "Central Ground Water Board, “Dynamic Ground Water Resources of Karnataka, "
-        "2020,” Ministry of Jal Shakti, Government of India, 2020.",
-        "Central Ground Water Board, “Ground Water Year Book, Karnataka "
-        "2021–22,” Ministry of Jal Shakti, Government of India, 2022.",
-        "NASA Langley Research Center, “POWER Project: PRECTOTCORR daily corrected "
-        "total precipitation,” https://power.larc.nasa.gov (accessed Nov. 2026).",
-        "T. L. Saaty, “A scaling method for priorities in hierarchical structures,” "
-        "Journal of Mathematical Psychology, vol. 15, no. 3, pp. 234–281, 1977.",
+        'S. Alkon et al., "High resolution prediction and explanation of groundwater '
+        'depletion across India," Environmental Research Letters, vol. 19, no. 5, 2024.',
+        'T. R. Supreetha, N. S. Shenoy and P. Nayak, "Lion Algorithm-Optimized '
+        'Long Short-Term Memory Network for Groundwater Level Forecasting in Udupi '
+        'District, India," Applied Computational Intelligence and Soft Computing, 2020.',
+        'A. Asoka, T. Gleeson, Y. Wada and V. Mishra, "Relative contribution of '
+        'monsoon precipitation and pumping to changes in groundwater storage in India," '
+        'Nature Geoscience, vol. 10, pp. 109–117, 2017.',
+        'H. Tao et al., "Groundwater level prediction using machine learning models: '
+        'A comprehensive review," Neurocomputing, vol. 489, pp. 271–308, 2022.',
+        'S. Mohanavelu et al., "Trends and Non-Stationarity in Groundwater Level '
+        'Changes in Rapidly Developing Indian Cities," Water, vol. 12, no. 11, 2020.',
+        'Central Ground Water Board, "Dynamic Ground Water Resources of Karnataka, '
+        '2020," Ministry of Jal Shakti, Government of India, 2020.',
+        'Central Ground Water Board, "Ground Water Year Book, Karnataka '
+        '2021–22," Ministry of Jal Shakti, Government of India, 2022.',
+        'NASA Langley Research Center, "POWER Project: PRECTOTCORR daily corrected '
+        'total precipitation," https://power.larc.nasa.gov (accessed Nov. 2026).',
+        'T. L. Saaty, "A scaling method for priorities in hierarchical structures," '
+        'Journal of Mathematical Psychology, vol. 15, no. 3, pp. 234–281, 1977.',
     ], 1):
         doc.add_paragraph(f"[{i}] {ref}")
 
     doc.add_heading("22. Processing Fee Payment Details", 2)
-    kv(doc, [("Mode of Payment", TODO + "  (UPI / NEFT)"),
-             ("Transaction / UTR / Reference Number", TODO),
-             ("Date of Payment", TODO), ("Amount Paid", "₹1,180/-"),
-             ("Name of Account Holder", TODO), ("Name of Bank (for NEFT)", TODO),
-             ("UPI ID Used", TODO)])
-    doc.add_paragraph(
-        "The fee of ₹1,180 (₹1,000 + 18% GST) must be paid in a SINGLE "
-        "transaction before the Google Form is submitted. Split payments are rejected. "
-        "Pay to: Secretary, KSCST, Canara Bank IISc Campus, A/C 0683201000024, "
-        "IFSC CNRB0000683.")
+    doc.add_paragraph("Payment Details:")
+    kv(doc, [("1. Mode of Payment", "☐ UPI  ☐ NEFT"),
+             ("2. Transaction / UTR / Reference Number", TODO),
+             ("3. Date of Payment", TODO),
+             ("4. Amount Paid", "₹1,180/-"),
+             ("5. Name of Account Holder", TODO),
+             ("6. Name of Bank (for NEFT)", TODO),
+             ("7. UPI ID Used", TODO)])
+    doc.add_paragraph("Attachment:")
+    doc.add_paragraph("☐ Copy of UPI Payment Receipt / NEFT Transaction Receipt enclosed.")
 
     doc.add_heading("23. Student Details with Signature", 2)
-    table(doc, ["Sl.", "Name of Student", "USN / Reg. No.", "Signature", "Date"],
-          [["1", TODO, TODO, "", ""], ["2", TODO, TODO, "", ""],
-           ["3", TODO, TODO, "", ""], ["4", TODO, TODO, "", ""]], fs=10)
+    table(doc, ["Sl.\nNo.", "Name of Student\n(Block Letters)", "USN / Registration\nNo.", "Signature", "Date"],
+          [["1", "NITIN G A (TEAM LEADER)", "R23EJ088", "", ""],
+           ["2", "S VARSHITH SAI", "R23EJ100", "", ""],
+           ["3", "BHIMISETTY KARTHIK", "R23EJ168", "", ""],
+           ["4", "G M CHANDRASHEKAR", "R23EQ029", "", ""]], fs=10)
     doc.add_paragraph()
-    kv(doc, [("Name & Signature of SPP Coordinator with Seal", ""),
-             ("Name & Signature of Project Guide with Seal", ""),
-             ("Email id", TODO), ("Contact No.", TODO)])
+    doc.add_paragraph("(Name & Signature of SPP Coordinator with Seal)")
+    doc.add_paragraph("Prof. Praveen Math")
+    doc.add_paragraph("Email id: praveenmath@reva.edu.in")
+    doc.add_paragraph("Contact No.: 9632408454")
     doc.add_paragraph()
-    doc.add_paragraph("Mandatory attachments: signed Project Proposal (PDF); Declaration "
-                      "signed by all team members, Guide and SPP Coordinator; Endorsement "
-                      "on institution letterhead; Processing Fee Payment Receipt.")
+    doc.add_paragraph("Name and signature of the Project Guide with Seal:")
+    doc.add_paragraph("Prof. Indhuja Balakrishnan")
+    doc.add_paragraph("Email id: indhuja.balakrishnan@reva.edu.in")
+    doc.add_paragraph("Contact No.: 9535007183")
+
+    # ================= DECLARATION =================
+    doc.add_page_break()
+    centred(doc, "DECLARATION", 14, True)
+    doc.add_paragraph()
+    doc.add_paragraph("We, the undersigned, hereby declare that:")
+    doc.add_paragraph()
+    declarations = [
+        "The project proposal submitted herewith is our original work and has not been "
+        "copied from any other source.",
+        "The project has not been submitted to any other funding agency for financial "
+        "assistance.",
+        "The project is not a continuation of any previous project funded by KSCST or "
+        "any other agency.",
+        "All the information furnished in the proposal is true to the best of our "
+        "knowledge and belief.",
+        "We understand that any false information or misrepresentation may lead to "
+        "rejection of the proposal or cancellation of the grant at any stage.",
+        "We agree to abide by the rules and regulations of KSCST regarding the "
+        "execution of the project.",
+        "We shall submit the project completion report and utilization certificate "
+        "within the stipulated time.",
+        "We shall acknowledge KSCST support in all publications and presentations "
+        "arising from this project.",
+        "We shall participate in the KSCST exhibition and present our project if "
+        "selected.",
+    ]
+    for i, d in enumerate(declarations, 1):
+        doc.add_paragraph(f"{i}. {d}")
+    doc.add_paragraph()
+    doc.add_paragraph()
+    doc.add_heading("Student Signatures", 2)
+    table(doc, ["Sl. No.", "Name of Student", "Signature", "Date"],
+          [["1", "NITIN G A (Team Leader)", "", ""],
+           ["2", "S VARSHITH SAI", "", ""],
+           ["3", "BHIMISETTY KARTHIK", "", ""],
+           ["4", "G M CHANDRASHEKAR", "", ""]], fs=10)
+    doc.add_paragraph()
+    doc.add_paragraph()
+    doc.add_paragraph("Project Guide:")
+    doc.add_paragraph("Name: Prof. Indhuja Balakrishnan")
+    doc.add_paragraph("Signature: ________________________")
+    doc.add_paragraph("Date: ________________________")
+    doc.add_paragraph()
+    doc.add_paragraph("SPP Coordinator:")
+    doc.add_paragraph("Name: Prof. Praveen Math")
+    doc.add_paragraph("Signature: ________________________")
+    doc.add_paragraph("Date: ________________________")
+
+    # ================= ENDORSEMENT =================
+    doc.add_page_break()
+    centred(doc, "ENDORSEMENT", 14, True)
+    doc.add_paragraph()
+    doc.add_paragraph("(To be printed on the Institution Letterhead)")
+    doc.add_paragraph()
+    doc.add_paragraph("To,")
+    doc.add_paragraph("The Executive Secretary,")
+    doc.add_paragraph("Karnataka State Council for Science and Technology,")
+    doc.add_paragraph("Indian Institute of Science Campus,")
+    doc.add_paragraph("Bengaluru – 560 012.")
+    doc.add_paragraph()
+    doc.add_paragraph("Subject: Endorsement for KSCST 50th Series SPP Project Proposal")
+    doc.add_paragraph()
+    doc.add_paragraph("Sir/Madam,")
+    doc.add_paragraph()
+    endorsements = [
+        "This is to certify that the project proposal titled \"SPATIO-TEMPORAL PREDICTION "
+        "AND RISK MAPPING OF GROUNDWATER DEPLETION IN KARNATAKA USING MACHINE LEARNING\" "
+        "submitted by the students of our institution is recommended for KSCST SPP funding.",
+        "The institution has the necessary infrastructure and facilities to carry out the "
+        "proposed project work.",
+        "The project guide, Prof. Indhuja Balakrishnan, is a faculty member of this "
+        "institution and has the expertise to guide the students.",
+        "The institution will provide necessary support and supervision for the successful "
+        "completion of the project.",
+        "The students mentioned in the proposal are bonafide students of this institution "
+        "pursuing B.Tech. in Computer Science and Engineering.",
+        "The institution agrees to abide by the rules and regulations of KSCST regarding "
+        "the execution of the project.",
+        "The utilization certificate and project completion report will be submitted to "
+        "KSCST within the stipulated time.",
+    ]
+    for i, e in enumerate(endorsements, 1):
+        doc.add_paragraph(f"{i}. {e}")
+    doc.add_paragraph()
+    doc.add_paragraph()
+    doc.add_paragraph("Principal / Head of Institution:")
+    doc.add_paragraph("Name: ________________________")
+    doc.add_paragraph("Signature with Seal: ________________________")
+    doc.add_paragraph("Date: ________________________")
+    doc.add_paragraph()
+    doc.add_paragraph("Contact Details:")
+    doc.add_paragraph("Phone: ________________________")
+    doc.add_paragraph("Email: ________________________")
 
     out = PROJ / "KSCST_SPP_50S_Proposal_DRAFT.docx"
     doc.save(out)
